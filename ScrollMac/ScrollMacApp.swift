@@ -19,8 +19,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 			print("creating window")
 			let window = LuminareWindow {
 				SettingsView()
+					.fixedSize(horizontal: false, vertical: true)
+					.frame(width: 400)
 					.environment(self.hostManager)
-					.frame(width: 450, height: 600)
 			}
 			print("window created: \(window)")
 			window.backgroundColor = .white.withAlphaComponent(0.001)
@@ -162,29 +163,6 @@ struct PairingWindowConfigurator: NSViewRepresentable {
 			w.level = .floating
 			w.contentView?.wantsLayer = true
 			w.contentView?.layer?.cornerRadius = 30
-			w.contentView?.layer?.masksToBounds = true
-		}
-		return view
-	}
-
-	func updateNSView(_: NSView, context _: Context) {}
-}
-
-struct SettingsWindowConfigurator: NSViewRepresentable {
-	func makeNSView(context _: Context) -> NSView {
-		let view = NSView()
-		DispatchQueue.main.async {
-			guard let w = view.window else { return }
-			object_setClass(w, KeyableWindow.self)
-			w.makeKeyAndOrderFront(nil)
-			w.orderFrontRegardless()
-			w.isOpaque = false
-			w.backgroundColor = .clear
-			w.hasShadow = false
-			w.isMovableByWindowBackground = false
-			w.level = .floating
-			w.contentView?.wantsLayer = true
-			w.contentView?.layer?.cornerRadius = 25
 			w.contentView?.layer?.masksToBounds = true
 		}
 		return view

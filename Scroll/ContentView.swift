@@ -142,7 +142,11 @@ struct ContentView: View {
 			}
 			.alert("Unpaired", isPresented: .init(
 				get: { connectivityManager.wasUnpaired },
-				set: { if !$0 { connectivityManager.clearUnpairedFlag() } }
+				set: {
+					if !$0 {
+						connectivityManager.clearUnpairedFlag()
+					}
+				}
 			)) {
 				Button("OK") { connectivityManager.clearUnpairedFlag() }
 			} message: {

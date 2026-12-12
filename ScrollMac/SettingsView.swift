@@ -9,25 +9,55 @@ struct SettingsView: View {
 	var body: some View {
 		@Bindable var hostManager = hostManager
 
-		Form {
-			Section("This Mac") {
-				HStack {
-					Text("Name")
-					Spacer()
-					Text(hostManager.macName)
-						.foregroundStyle(.secondary)
-					Button("Edit") {
-						editingName = hostManager.macName
-						showNameAlert = true
+		LuminarePane {
+			LuminareSection("This Mac") {
+				LuminareButton {
+					HStack {
+						Label("Name", systemImage: "macbook")
+						Text(hostManager.macName)
+							.foregroundStyle(.secondary)
+						Spacer()
 					}
-					.buttonStyle(.bordered)
+				} content: {
+					Text("Rename", comment: "Button to change Mac Name")
+						.luminarePopover(
+							isPresented: $showNameAlert,
+							arrowEdge: .top,
+							shouldHideAnchor: false,
+							shouldAnimate: true
+						) {
+							LuminarePane {
+								LuminareSection {
+									TextField("Name", text: $editingName)
+									HStack {
+										Button("Cancel", role: .cancel) {}
+										Button("Save") {
+											let trimmed = editingName.trimmingCharacters(in: .whitespacesAndNewlines)
+											if !trimmed.isEmpty {
+												hostManager.macName = trimmed
+											}
+										}
+									}
+								}
+								.luminareSheetClosesOnDefocus(true)
+							}
+						}
+				} action: {
+					editingName = hostManager.macName
+					showNameAlert = true
+				}
+				.luminareRoundingBehavior(topTrailing: true)
+
+				LuminareCompose {
+					Text(hostManager.connectionStatus)
+				} label: {
+					Text("Status")
 				}
 
-				LabeledContent("Status", value: hostManager.connectionStatus)
-				Toggle("Enable crown scrolling", isOn: $hostManager.isScrollingEnabled)
+				LuminareToggle("Enable scrolling", isOn: $hostManager.isScrollingEnabled)
 			}
 
-			Section("Paired Device") {
+			LuminareSection("Paired Device") {
 				if let device = hostManager.approvedDevices.first {
 					HStack {
 						VStack(alignment: .leading) {
@@ -50,42 +80,35 @@ struct SettingsView: View {
 				}
 			}
 
-			Section("Accessibility") {
-				LabeledContent(
-					"Permission",
-					value: hostManager.isAccessibilityTrusted ? "Granted" : "Not granted"
-				)
+			LuminareSection("Accessibility") {
+				LuminareCompose {
+					Text(hostManager.isAccessibilityTrusted ? "Granted" : "Not granted")
+						.foregroundStyle(hostManager.isAccessibilityTrusted ? Color.secondary : Color.red)
+				} label: {
+					Text("Permission")
+				}
 
-				Text(hostManager.accessibilityStatusMessage)
-					.foregroundStyle(.secondary)
-
-				HStack {
-					Button("Refresh") {
+				HStack(spacing: 4) {
+					Button {
 						hostManager.refreshAccessibilityState()
+					} label: {
+						Text("Refresh")
 					}
+					.luminareRoundingBehavior(bottomLeading: true)
 
-					Button("Open Accessibility Settings") {
+					Button {
 						hostManager.openAccessibilitySettings()
+					} label: {
+						Text("Open Accessibility Settings")
 					}
+					.luminareRoundingBehavior(bottomTrailing: true)
 				}
 			}
-		}
-		//		.listStyle(.bordered)
-		//		.padding(.bottom, 2)
-		//		.background { HideScrollIndicators() }
-		//		.scrollDisabled(true)
-		.formStyle(.grouped)
-		.alert("Mac Name", isPresented: $showNameAlert) {
-			TextField("Name", text: $editingName)
-			Button("Cancel", role: .cancel) {}
-			Button("Save") {
-				let trimmed = editingName.trimmingCharacters(in: .whitespacesAndNewlines)
-				if !trimmed.isEmpty {
-					hostManager.macName = trimmed
-				}
-			}
-		} message: {
-			Text("Enter a name for this Mac")
+		} header: {
+			Label("Scroll Settings", systemImage: "scroll")
+				.font(.title)
+				.padding(.top, -15)
+//				.offset(x: 0, y: -15)
 		}
 	}
 

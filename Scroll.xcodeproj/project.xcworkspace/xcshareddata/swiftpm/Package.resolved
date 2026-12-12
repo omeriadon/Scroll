@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/MrKai77/Luminare",
       "state" : {
-        "revision" : "d8fc61c831aff8a581deac00c89aa724cc32decd",
-        "version" : "0.2.0"
+        "branch" : "main",
+        "revision" : "e214bd1873274c420b38f46371874899f35e97fe"
       }
     },
     {

@@ -45,7 +45,9 @@ public final class MacScrollExecutor {
 		lastIntentTime = CACurrentMediaTime()
 
 		var finalDelta = command.delta * command.settings.scrollSensitivity
-		if command.settings.invertScrollDirection { finalDelta = -finalDelta }
+		if command.settings.invertScrollDirection {
+			finalDelta = -finalDelta
+		}
 
 		pixelBudget += finalDelta * Self.pixelScale
 		startTimerIfNeeded()
@@ -73,7 +75,9 @@ public final class MacScrollExecutor {
 		let quantized = Int(total.rounded(.towardZero))
 		pixelRemainder = total - Double(quantized)
 
-		if quantized != 0 { postScroll(quantized) }
+		if quantized != 0 {
+			postScroll(quantized)
+		}
 		stopIfIdle()
 	}
 
